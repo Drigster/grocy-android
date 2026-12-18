@@ -59,6 +59,10 @@ public class FormDataMasterProductCatOptional {
   private final MutableLiveData<Boolean> neverShowOnStockLive;
   private final MutableLiveData<Boolean> noOwnStockLive;
   private final MutableLiveData<Boolean> shouldNotBeFrozenLive;
+  private final MutableLiveData<Boolean> disableOpenLive;
+  private final MutableLiveData<Boolean> disableOpenSupportedLive;
+  private final MutableLiveData<Boolean> disableDirectConsumeLive;
+  private final MutableLiveData<Boolean> disableDirectConsumeSupportedLive;
   private final MutableLiveData<String> pictureFilenameLive;
 
   private final MutableLiveData<Product> productLive;
@@ -95,6 +99,10 @@ public class FormDataMasterProductCatOptional {
     neverShowOnStockLive = new MutableLiveData<>(false);
     noOwnStockLive = new MutableLiveData<>(false);
     shouldNotBeFrozenLive = new MutableLiveData<>(false);
+    disableOpenLive = new MutableLiveData<>(false);
+    disableOpenSupportedLive = new MutableLiveData<>(false);
+    disableDirectConsumeLive = new MutableLiveData<>(false);
+    disableDirectConsumeSupportedLive = new MutableLiveData<>(false);
     pictureFilenameLive = new MutableLiveData<>("");
 
     productLive = new MutableLiveData<>();
@@ -197,6 +205,43 @@ public class FormDataMasterProductCatOptional {
 
   public boolean getNoOwnStockVisible() {
     return VersionUtil.isGrocyServerMin330(sharedPrefs);
+  }
+
+  public MutableLiveData<Boolean> getDisableOpenLive() {
+    return disableOpenLive;
+  }
+
+  public MutableLiveData<Boolean> getDisableOpenSupportedLive() {
+    return disableOpenSupportedLive;
+  }
+
+  public void toggleDisableOpenLive() {
+    if (isDisableOpenLocked()) {
+      return; // always enabled while "Can't be consumed directly" is enabled
+    }
+    disableOpenLive.setValue(disableOpenLive.getValue() == null || !disableOpenLive.getValue());
+  }
+
+  public MutableLiveData<Boolean> getDisableDirectConsumeLive() {
+    return disableDirectConsumeLive;
+  }
+
+  public MutableLiveData<Boolean> getDisableDirectConsumeSupportedLive() {
+    return disableDirectConsumeSupportedLive;
+  }
+
+  public void toggleDisableDirectConsumeLive() {
+    boolean enabled = disableDirectConsumeLive.getValue() == null
+        || !disableDirectConsumeLive.getValue();
+    disableDirectConsumeLive.setValue(enabled);
+    if (enabled && Boolean.TRUE.equals(disableOpenSupportedLive.getValue())) {
+      // "Can't be consumed directly" implies "Can't be opened" (also enforced by the server)
+      disableOpenLive.setValue(true);
+    }
+  }
+
+  public boolean isDisableOpenLocked() {
+    return Boolean.TRUE.equals(disableDirectConsumeLive.getValue());
   }
 
   public MutableLiveData<Boolean> getShouldNotBeFrozenLive() {
@@ -331,6 +376,14 @@ public class FormDataMasterProductCatOptional {
     if (shouldNotBeFrozenLive.getValue() != null) {
       product.setShouldNotBeFrozenBoolean(shouldNotBeFrozenLive.getValue());
     }
+    if (Boolean.TRUE.equals(disableOpenSupportedLive.getValue())
+        && disableOpenLive.getValue() != null) {
+      product.setDisableOpenBoolean(disableOpenLive.getValue());
+    }
+    if (Boolean.TRUE.equals(disableDirectConsumeSupportedLive.getValue())
+        && disableDirectConsumeLive.getValue() != null) {
+      product.setDisableDirectConsumeBoolean(disableDirectConsumeLive.getValue());
+    }
     product.setPictureFileName(pictureFilenameLive.getValue());
     return product;
   }
@@ -350,6 +403,8 @@ public class FormDataMasterProductCatOptional {
     defaultStockLabelTypeLive.setValue(product.getDefaultStockLabelTypeInt());
     neverShowOnStockLive.setValue(product.getHideOnStockOverviewBoolean());
     noOwnStockLive.setValue(product.getNoOwnStockBoolean());
+    disableOpenLive.setValue(product.getDisableOpenBoolean());
+    disableDirectConsumeLive.setValue(product.getDisableDirectConsumeBoolean());
     shouldNotBeFrozenLive.setValue(product.getShouldNotBeFrozenBoolean());
     pictureFilenameLive.setValue(product.getPictureFileName());
     filledWithProduct = true;

@@ -205,6 +205,16 @@ public class Product extends GroupedListItem implements Parcelable {
   @SerializedName("move_on_open")
   private String moveOnOpen;
 
+  // null when the server doesn't support it (Grocy < 4.4.0)
+  @ColumnInfo(name = "disable_open")
+  @SerializedName("disable_open")
+  private String disableOpen;
+
+  // null when the server doesn't support it (only Grocy with the parent-products stack)
+  @ColumnInfo(name = "disable_direct_consume")
+  @SerializedName("disable_direct_consume")
+  private String disableDirectConsume;
+
   @ColumnInfo(name = "userfields")
   @SerializedName("userfields")
   private Map<String, String> userfields;
@@ -322,6 +332,8 @@ public class Product extends GroupedListItem implements Parcelable {
     noOwnStock = parcel.readString();
     defaultConsumeLocationId = parcel.readString();
     moveOnOpen = parcel.readString();
+    disableOpen = parcel.readString();
+    disableDirectConsume = parcel.readString();
     userfields = Converters.stringToMap(parcel.readString());
     rowCreatedTimestamp = parcel.readString();
   }
@@ -363,6 +375,8 @@ public class Product extends GroupedListItem implements Parcelable {
     dest.writeString(noOwnStock);
     dest.writeString(defaultConsumeLocationId);
     dest.writeString(moveOnOpen);
+    dest.writeString(disableOpen);
+    dest.writeString(disableDirectConsume);
     dest.writeString(Converters.mapToString(userfields));
     dest.writeString(rowCreatedTimestamp);
   }
@@ -819,6 +833,38 @@ public class Product extends GroupedListItem implements Parcelable {
     this.moveOnOpen = moveOnOpen ? "1" : "0";
   }
 
+  public String getDisableOpen() {
+    return disableOpen;
+  }
+
+  public boolean getDisableOpenBoolean() {
+    return NumUtil.isStringInt(disableOpen) && Integer.parseInt(disableOpen) == 1;
+  }
+
+  public void setDisableOpen(String disableOpen) {
+    this.disableOpen = disableOpen;
+  }
+
+  public void setDisableOpenBoolean(boolean disableOpen) {
+    this.disableOpen = disableOpen ? "1" : "0";
+  }
+
+  public String getDisableDirectConsume() {
+    return disableDirectConsume;
+  }
+
+  public boolean getDisableDirectConsumeBoolean() {
+    return NumUtil.isStringInt(disableDirectConsume) && Integer.parseInt(disableDirectConsume) == 1;
+  }
+
+  public void setDisableDirectConsume(String disableDirectConsume) {
+    this.disableDirectConsume = disableDirectConsume;
+  }
+
+  public void setDisableDirectConsumeBoolean(boolean disableDirectConsume) {
+    this.disableDirectConsume = disableDirectConsume ? "1" : "0";
+  }
+
   public Map<String, String> getUserfields() {
     return userfields;
   }
@@ -931,6 +977,13 @@ public class Product extends GroupedListItem implements Parcelable {
       }
       if (moveOnOpen != null && VersionUtil.isGrocyServerMin331(prefs)) {
         json.put("move_on_open", moveOnOpen);
+      }
+      // Only sent when set, so only when the server supports them (see the fields)
+      if (product.disableOpen != null) {
+        json.put("disable_open", product.disableOpen);
+      }
+      if (product.disableDirectConsume != null) {
+        json.put("disable_direct_consume", product.disableDirectConsume);
       }
     } catch (JSONException e) {
       if (debug) {
@@ -1114,7 +1167,9 @@ public class Product extends GroupedListItem implements Parcelable {
         product.shouldNotBeFrozen) && Objects.equals(treatOpenedAsOutOfStock,
         product.treatOpenedAsOutOfStock) && Objects.equals(noOwnStock, product.noOwnStock)
         && Objects.equals(defaultConsumeLocationId, product.defaultConsumeLocationId)
-        && Objects.equals(moveOnOpen, product.moveOnOpen) && Objects.equals(
+        && Objects.equals(moveOnOpen, product.moveOnOpen)
+        && Objects.equals(disableOpen, product.disableOpen)
+        && Objects.equals(disableDirectConsume, product.disableDirectConsume) && Objects.equals(
         userfields, product.userfields) && Objects.equals(pendingProductId,
         product.pendingProductId);
   }
@@ -1128,7 +1183,8 @@ public class Product extends GroupedListItem implements Parcelable {
         notCheckStockFulfillmentForRecipes, parentProductId, calories,
         accumulateSubProductsMinStockAmount, dueDateType, quickConsumeAmount, quickOpenAmount,
         hideOnStockOverview, defaultStockLabelType, autoReprintStockLabel, shouldNotBeFrozen,
-        treatOpenedAsOutOfStock, noOwnStock, defaultConsumeLocationId, moveOnOpen, userfields,
+        treatOpenedAsOutOfStock, noOwnStock, defaultConsumeLocationId, moveOnOpen, disableOpen,
+        disableDirectConsume, userfields,
         pendingProductId, displayDivider);
   }
 

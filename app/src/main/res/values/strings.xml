@@ -403,6 +403,7 @@
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_disable_own_stock">When enabled, the corresponding product can\'t have own stock, means it will not be selectable on purchase (useful for parent products which are just used as a summary/total view of the sub products).</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
+  <string name="msg_help_disable_direct_consume">When enabled, this product can\'t be consumed or opened itself, only its sub products can (useful for parent products which are just used as a generic product). Recipes and chores can still use it to consume any of its sub products. This also enables \"Can\'t be opened\".</string>
   <string name="msg_help_should_not_be_frozen">When enabled, on moving this product to a freezer location (so when freezing it), a warning will be shown.</string>
   <string name="msg_help_due_date_type">Based on the selected due date type, the highlighting on the stock overview page will be different. \"Best before date\" means that the product is maybe still safe to be consumed after its due date is reached. \"Expiration date\" means that the product is not safe to be consumed after its due date is reached.</string>
   <string name="msg_help_default_due_days_format">You can long press on an item below to enter a date instead of a number.</string>
@@ -995,6 +996,9 @@
   <string name="property_never_show">Never show on stock overview</string>
   <!--The same string is also in the web interface: Product edit form (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="property_disable_own_stock">Disable own stock</string>
+  <string name="property_disable_open">Can’t be opened</string>
+  <string name="property_disable_direct_consume">Can’t be consumed directly</string>
+  <string name="subtitle_disable_open_locked">Always enabled when “Can’t be consumed directly” is enabled</string>
   <!--The same string is also in the web interface: Product edit form (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="property_should_not_be_frozen">Should not be frozen</string>
   <string name="property_number">Number</string>

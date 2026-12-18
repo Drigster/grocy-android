@@ -476,6 +476,89 @@
                 android:layout_marginEnd="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"
+                android:visibility="@{formData.displayHelpLive &amp;&amp; formData.disableDirectConsumeSupportedLive ? View.VISIBLE : View.GONE}">
+
+                <TextView
+                  style="@style/Widget.Grocy.TextView.Paragraph"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:textColor="?attr/colorOnSurfaceVariant"
+                  android:text="@string/msg_help_disable_direct_consume" />
+
+              </com.google.android.material.card.MaterialCardView>
+
+              <LinearLayout
+                style="@style/Widget.Grocy.LinearLayout.ListItem.SingleLine.Clickable.More"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:onClick="@{() -> formData.toggleDisableDirectConsumeLive()}"
+                android:visibility="@{formData.disableDirectConsumeSupportedLive ? View.VISIBLE : View.GONE}">
+
+                <ImageView
+                  style="@style/Widget.Grocy.ImageView.ListItem.Icon"
+                  tools:ignore="ContentDescription"
+                  android:src="@drawable/ic_round_consume_product" />
+
+                <LinearLayout style="@style/Widget.Grocy.LinearLayout.ListItem.TextBox.Stretch">
+
+                  <TextView
+                    style="@style/Widget.Grocy.TextView.ListItem.Title"
+                    android:maxLines="3"
+                    android:text="@string/property_disable_direct_consume" />
+
+                </LinearLayout>
+
+                <!-- Not clickable itself, taps go to the row (which also handles "Can't be opened") -->
+                <com.google.android.material.materialswitch.MaterialSwitch
+                  style="@style/Widget.Grocy.Switch"
+                  android:clickable="false"
+                  android:checked="@{formData.disableDirectConsumeLive}" />
+
+              </LinearLayout>
+
+              <LinearLayout
+                style="@style/Widget.Grocy.LinearLayout.ListItem.SingleLine.Clickable.More"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:onClick="@{() -> formData.toggleDisableOpenLive()}"
+                android:visibility="@{formData.disableOpenSupportedLive ? View.VISIBLE : View.GONE}">
+
+                <ImageView
+                  style="@style/Widget.Grocy.ImageView.ListItem.Icon"
+                  tools:ignore="ContentDescription"
+                  android:alpha="@{formData.disableDirectConsumeLive ? 0.38f : 1.0f}"
+                  android:src="@drawable/ic_round_open" />
+
+                <LinearLayout style="@style/Widget.Grocy.LinearLayout.ListItem.TextBox.Stretch">
+
+                  <TextView
+                    style="@style/Widget.Grocy.TextView.ListItem.Title"
+                    android:maxLines="3"
+                    android:alpha="@{formData.disableDirectConsumeLive ? 0.38f : 1.0f}"
+                    android:text="@string/property_disable_open" />
+
+                  <TextView
+                    style="@style/Widget.Grocy.TextView.ListItem.Description"
+                    android:text="@string/subtitle_disable_open_locked"
+                    android:visibility="@{formData.disableDirectConsumeLive ? View.VISIBLE : View.GONE}" />
+
+                </LinearLayout>
+
+                <!-- Not clickable itself, taps go to the row (which ignores them while locked) -->
+                <com.google.android.material.materialswitch.MaterialSwitch
+                  style="@style/Widget.Grocy.Switch"
+                  android:clickable="false"
+                  android:enabled="@{!formData.disableDirectConsumeLive}"
+                  android:checked="@{formData.disableOpenLive}" />
+
+              </LinearLayout>
+
+              <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Grocy.Card.Text"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:visibility="@{formData.displayHelpLive &amp;&amp; formData.featureFreezingEnabled ? View.VISIBLE : View.GONE}">
 
                 <TextView

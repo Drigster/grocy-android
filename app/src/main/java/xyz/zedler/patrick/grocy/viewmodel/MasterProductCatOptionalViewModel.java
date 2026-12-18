@@ -125,6 +125,11 @@ public class MasterProductCatOptionalViewModel extends BaseViewModel {
       this.productGroups = data.getProductGroups();
       this.barcodes = data.getBarcodes();
       formData.getProductsLive().setValue(getParentProductCandidates());
+      // Only offered when the server supports them (it then returns them for every product)
+      formData.getDisableOpenSupportedLive().setValue(
+          products.stream().anyMatch(product -> product.getDisableOpen() != null));
+      formData.getDisableDirectConsumeSupportedLive().setValue(
+          products.stream().anyMatch(product -> product.getDisableDirectConsume() != null));
       formData.getProductGroupsLive().setValue(productGroups);
       if (downloadAfterLoading) {
         downloadData(false);
