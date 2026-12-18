@@ -171,11 +171,12 @@ public class ProductOverviewBottomSheet extends BaseBottomSheetDialogFragment {
     // disable actions if necessary
     MenuItem itemConsumeAll = binding.toolbar.getMenu().findItem(R.id.action_consume_all);
     if (itemConsumeAll != null) {
-      itemConsumeAll.setEnabled(isInStock);
+      itemConsumeAll.setEnabled(isInStock && !product.getDisableDirectConsumeBoolean());
     }
     MenuItem itemConsumeSpoiled = binding.toolbar.getMenu().findItem(R.id.action_consume_spoiled);
     if (itemConsumeSpoiled != null) {
-      itemConsumeSpoiled.setEnabled(isInStock && product.getEnableTareWeightHandlingInt() == 0);
+      itemConsumeSpoiled.setEnabled(isInStock && product.getEnableTareWeightHandlingInt() == 0
+          && !product.getDisableDirectConsumeBoolean());
     }
     BaseFragment fragmentCurrent = activity.getCurrentFragment();
     binding.toolbar.setOnMenuItemClickListener(item -> {
@@ -670,10 +671,12 @@ public class ProductOverviewBottomSheet extends BaseBottomSheetDialogFragment {
     binding.buttonConsume.setEnabled(
         stockItem != null && stockItem.getAmountDouble() > 0
             && stockItem.getProduct().getEnableTareWeightHandlingInt() == 0
+            && !stockItem.getProduct().getDisableDirectConsumeBoolean()
     );
     binding.buttonOpen.setEnabled(
         stockItem != null && stockItem.getAmountDouble() > stockItem.getAmountOpenedDouble()
             && stockItem.getProduct().getEnableTareWeightHandlingInt() == 0
+            && !stockItem.getProduct().getDisableOpenBoolean()
     );
   }
 

@@ -33,6 +33,7 @@ import androidx.preference.PreferenceManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.json.JSONException;
 import org.json.JSONObject;
 import xyz.zedler.patrick.grocy.Constants;
@@ -140,7 +141,9 @@ public class ConsumeViewModel extends BaseViewModel {
       this.quantityUnitHashMap = ArrayUtil.getQuantityUnitsHashMap(data.getQuantityUnits());
       this.unitConversions = data.getQuantityUnitConversionsResolved();
       formData.getProductsLive().setValue(
-          Product.getActiveInStockProductsOnly(products, data.getStockItems())
+          Product.getActiveInStockProductsOnly(products, data.getStockItems()).stream()
+              .filter(product -> !product.getDisableDirectConsumeBoolean())
+              .collect(Collectors.toCollection(ArrayList::new))
       );
       if (downloadAfterLoading) {
         downloadData(false);
@@ -181,6 +184,12 @@ public class ConsumeViewModel extends BaseViewModel {
       if (productDetails.getStockAmountAggregated() == 0) {
         String name = product.getName();
         showMessageAndContinueScanning(getApplication().getString(R.string.msg_not_in_stock, name));
+        return;
+      }
+
+      if (product.getDisableDirectConsumeBoolean() && stockEntryId == null) {
+        showMessageAndContinueScanning(getApplication().getString(
+            R.string.error_product_not_consumable_directly, product.getName()));
         return;
       }
 
@@ -568,7 +577,8 @@ public class ConsumeViewModel extends BaseViewModel {
     bundle.putString(Constants.ARGUMENT.TEXT, formData.getConfirmationText(false));
     boolean openEnabled = formData.getProductDetailsLive().getValue() != null
         && !formData.getProductDetailsLive().getValue().getProduct()
-        .getEnableTareWeightHandlingBoolean();
+        .getEnableTareWeightHandlingBoolean()
+        && !formData.getProductDetailsLive().getValue().getProduct().getDisableOpenBoolean();
     if (openEnabled) bundle.putString(ARGUMENT.TEXT_ALTERNATIVE, formData.getConfirmationText(true));
     bundle.putString(Constants.ARGUMENT.ACTION, ACTION.CONSUME);
     showBottomSheet(new QuickModeConfirmBottomSheet(), bundle);

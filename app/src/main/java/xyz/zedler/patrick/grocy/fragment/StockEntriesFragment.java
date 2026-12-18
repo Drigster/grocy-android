@@ -218,6 +218,7 @@ public class StockEntriesFragment extends BaseFragment implements StockEntryAdap
           ));
           Product product = viewModel.getProductHashMap().get(stockEntry.getProductId());
           if (product != null && product.getEnableTareWeightHandlingInt() == 0
+              && !product.getDisableOpenBoolean()
               && viewModel.isFeatureEnabled(PREF.FEATURE_STOCK_OPENED_TRACKING)
               && stockEntry.getOpen() == 0
           ) {

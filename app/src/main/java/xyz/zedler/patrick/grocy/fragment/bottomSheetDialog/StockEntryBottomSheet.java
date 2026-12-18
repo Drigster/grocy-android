@@ -215,7 +215,8 @@ public class StockEntryBottomSheet extends BaseBottomSheetDialogFragment {
       return false;
     });
 
-    if (stockEntry.getOpen() == 1 || product.getEnableTareWeightHandlingBoolean()) {
+    if (stockEntry.getOpen() == 1 || product.getEnableTareWeightHandlingBoolean()
+        || product.getDisableOpenBoolean()) {
       binding.toolbar.getMenu().findItem(R.id.action_open).setVisible(false);
     }
   }

@@ -314,7 +314,8 @@ public class ConsumeFragment extends BaseFragment implements BarcodeListener, Ho
     } else if (open || !showFabInfoDialogIfAppropriate()) {
       ProductDetails productDetails = viewModel.getFormData().getProductDetailsLive().getValue();
       if (open && productDetails != null
-          && productDetails.getProduct().getEnableTareWeightHandlingBoolean()) {
+          && (productDetails.getProduct().getEnableTareWeightHandlingBoolean()
+          || productDetails.getProduct().getDisableOpenBoolean())) {
         viewModel.showMessage(R.string.error_open_product_not_supported);
         return;
       }

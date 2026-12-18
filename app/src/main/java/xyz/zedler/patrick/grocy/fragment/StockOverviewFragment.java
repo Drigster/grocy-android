@@ -215,6 +215,7 @@ public class StockOverviewFragment extends BaseFragment implements
           StockItem stockItem = (StockItem) item;
           if (stockItem.getAmountAggregatedDouble() > 0
               && stockItem.getProduct().getEnableTareWeightHandlingInt() == 0
+              && !stockItem.getProduct().getDisableDirectConsumeBoolean()
           ) {
             underlayButtons.add(new SwipeBehavior.UnderlayButton(
                 activity,
@@ -236,6 +237,7 @@ public class StockOverviewFragment extends BaseFragment implements
           if (stockItem.getAmountAggregatedDouble()
               > stockItem.getAmountOpenedAggregatedDouble()
               && stockItem.getProduct().getEnableTareWeightHandlingInt() == 0
+              && !stockItem.getProduct().getDisableOpenBoolean()
               && viewModel.isFeatureEnabled(Constants.PREF.FEATURE_STOCK_OPENED_TRACKING)
           ) {
             underlayButtons.add(new SwipeBehavior.UnderlayButton(

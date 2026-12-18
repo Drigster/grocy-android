@@ -573,6 +573,7 @@
   <string name="error_invalid_base_servings">Servings invalid</string>
   <string name="error_pictures_size_exceeds_limit">There are embedded pictures in product or recipe descriptions on your server, which exceed the parsing limit of this app. Please remove high quality and large sized pictures from your descriptions, this will also speed up data loading.</string>
   <string name="error_userfield_type_not_supported">Userfield type currently not supported</string>
+  <string name="error_product_not_consumable_directly">%1$s can’t be consumed directly, select one of its sub products instead</string>
   <string name="error_open_product_not_supported">Mark product as open is not supported for this product</string>
   <string name="error_settings_backup">Backup failed</string>
   <string name="error_settings_restore">Restore failed</string>
