@@ -189,9 +189,8 @@ public class StockOverviewItemAdapter extends
         groupName = stockItem.getProduct().getMinStockAmount();
       } else if (groupingMode.equals(FilterChipLiveDataGroupingStock.GROUPING_PARENT_PRODUCT)
           && NumUtil.isStringInt(stockItem.getProduct().getParentProductId())) {
-        int productId = Integer.parseInt(stockItem.getProduct().getParentProductId());
-        Product product = productHashMap.get(productId);
-        groupName = product != null ? product.getName() : null;
+        // full path over all nesting levels, e.g. "Energy drink › Red Bull"
+        groupName = getParentPath(productHashMap, stockItem.getProduct(), false);
       } else if (groupingMode.equals(FilterChipLiveDataGroupingStock.GROUPING_DEFAULT_LOCATION)
           && NumUtil.isStringInt(stockItem.getProduct().getLocationId())) {
         int locationId = Integer.parseInt(stockItem.getProduct().getLocationId());
@@ -252,11 +251,59 @@ public class StockOverviewItemAdapter extends
   }
 
   /**
-   * Groups by product group, then within each product group by parent product: the sub
-   * products of a parent get a subgroup named after it with its total amount in stock, in
-   * place of the parent's own row.
-   * A parent with no sub product in the list keeps its row. Products that are neither come
-   * first in each group.
+   * Returns the names of the parent products of the given product (over all nesting levels,
+   * top level first) joined with " › ", optionally followed by the product itself.
+   * Returns null when there are none.
+   */
+  static String getParentPath(
+      HashMap<Integer, Product> productHashMap, Product product, boolean includeProduct
+  ) {
+    ArrayList<String> names = new ArrayList<>();
+    if (includeProduct) {
+      names.add(product.getName() != null ? product.getName() : "");
+    }
+    HashSet<Integer> visitedIds = new HashSet<>();
+    visitedIds.add(product.getId());
+    Product current = product;
+    while (NumUtil.isStringInt(current.getParentProductId())) {
+      Product parent = productHashMap.get(Integer.parseInt(current.getParentProductId()));
+      if (parent == null || !visitedIds.add(parent.getId())) { // guards against cycles
+        break;
+      }
+      names.add(0, parent.getName() != null ? parent.getName() : "");
+      current = parent;
+    }
+    return names.isEmpty() ? null : String.join(PARENT_PATH_SEPARATOR, names);
+  }
+
+  static final String PARENT_PATH_SEPARATOR = " › ";
+
+  /**
+   * Returns the top level parent product of the given product (over all nesting levels),
+   * or the product itself if it has no parent product.
+   */
+  static Product getTopLevelParent(HashMap<Integer, Product> productHashMap, Product product) {
+    HashSet<Integer> visitedIds = new HashSet<>();
+    visitedIds.add(product.getId());
+    Product current = product;
+    while (NumUtil.isStringInt(current.getParentProductId())) {
+      Product parent = productHashMap.get(Integer.parseInt(current.getParentProductId()));
+      if (parent == null || !visitedIds.add(parent.getId())) { // guards against cycles
+        break;
+      }
+      current = parent;
+    }
+    return current;
+  }
+
+  /**
+   * Groups by product group (of the top level parent product for sub products, so a product
+   * family is never split), then within each product group by parent product: the sub
+   * products of a parent get a subgroup named after the parent's path over all nesting levels
+   * (e.g. "Energy drink › Red Bull") with its total amount in stock, in place of the parent's
+   * own row. Sorted by name, so each subgroup is followed by the subgroups of its sub products.
+   * A parent with no sub product in the list keeps its row (in the subgroup of its own parent,
+   * if any). Products that are neither come first in each group.
    */
   private static ArrayList<GroupedListItem> getGroupedByProductGroupAndParent(
       Context context,
@@ -279,19 +326,24 @@ public class StockOverviewItemAdapter extends
     HashMap<String, Integer> parentIdByName = new HashMap<>();
     for (StockItem stockItem : stockItems) {
       Product product = stockItem.getProduct();
+      // The product group of the top level parent product is used for all its sub products,
+      // so a parent product and its sub products (over all nesting levels) stay together
+      Product groupProduct = getTopLevelParent(productHashMap, product);
       String groupName = null;
-      if (NumUtil.isStringInt(product.getProductGroupId())) {
+      if (NumUtil.isStringInt(groupProduct.getProductGroupId())) {
         ProductGroup productGroup = productGroupHashMap.get(
-            Integer.parseInt(product.getProductGroupId()));
+            Integer.parseInt(groupProduct.getProductGroupId()));
         groupName = productGroup != null ? productGroup.getName() : null;
       }
+      // A parent product goes into its own subgroup (its row is replaced by the subgroup
+      // header), any other product into the subgroup of its parent product
       Product parent = null;
-      if (NumUtil.isStringInt(product.getParentProductId())) {
-        parent = productHashMap.get(Integer.parseInt(product.getParentProductId()));
-      } else if (parentIds.contains(product.getId())) {
+      if (parentIds.contains(product.getId())) {
         parent = product;
+      } else if (NumUtil.isStringInt(product.getParentProductId())) {
+        parent = productHashMap.get(Integer.parseInt(product.getParentProductId()));
       }
-      String parentName = parent != null && parent.getName() != null ? parent.getName() : "";
+      String parentName = parent != null ? getParentPath(productHashMap, parent, true) : "";
       if (parent != null) {
         parentIdByName.put(parentName, parent.getId());
       }
@@ -307,6 +359,33 @@ public class StockOverviewItemAdapter extends
         subgroups.put(parentName, items);
       }
       items.add(stockItem);
+    }
+
+    // A parent product with nothing of its sub products in the list (e.g. only missing) has a
+    // subgroup with only its own row: show that row in the subgroup of its own parent instead
+    for (HashMap<String, ArrayList<StockItem>> subgroups : groups.values()) {
+      ArrayList<String> parentNamesLongestFirst = new ArrayList<>(subgroups.keySet());
+      parentNamesLongestFirst.sort((a, b) -> b.length() - a.length());
+      for (String parentName : parentNamesLongestFirst) {
+        ArrayList<StockItem> items = subgroups.get(parentName);
+        Integer parentId = parentIdByName.get(parentName);
+        if (parentName.isEmpty() || items == null || items.size() != 1 || parentId == null
+            || items.get(0).getProductId() != parentId) {
+          continue;
+        }
+        int separatorIndex = parentName.lastIndexOf(PARENT_PATH_SEPARATOR);
+        if (separatorIndex < 0) {
+          continue; // top level parent: keeps its row (handled below)
+        }
+        String parentsParentName = parentName.substring(0, separatorIndex);
+        ArrayList<StockItem> parentsParentItems = subgroups.get(parentsParentName);
+        if (parentsParentItems == null) {
+          parentsParentItems = new ArrayList<>();
+          subgroups.put(parentsParentName, parentsParentItems);
+        }
+        parentsParentItems.add(items.get(0));
+        subgroups.remove(parentName);
+      }
     }
 
     ArrayList<String> groupNames = new ArrayList<>(groups.keySet());
