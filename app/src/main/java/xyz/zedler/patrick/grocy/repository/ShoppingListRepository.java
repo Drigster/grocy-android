@@ -37,6 +37,7 @@ import xyz.zedler.patrick.grocy.model.QuantityUnitConversionResolved;
 import xyz.zedler.patrick.grocy.model.ShoppingList;
 import xyz.zedler.patrick.grocy.model.ShoppingListItem;
 import xyz.zedler.patrick.grocy.model.Store;
+import xyz.zedler.patrick.grocy.model.Userfield;
 
 public class ShoppingListRepository {
 
@@ -62,6 +63,7 @@ public class ShoppingListRepository {
     private final List<ProductLastPurchased> productsLastPurchased;
     private final List<Store> stores;
     private final List<MissingItem> missingItems;
+    private List<Userfield> userfields;
 
     public ShoppingListData(
         List<ShoppingListItem> shoppingListItems,
@@ -120,6 +122,15 @@ public class ShoppingListRepository {
     public List<MissingItem> getMissingItems() {
       return missingItems;
     }
+
+    public List<Userfield> getUserfields() {
+      return userfields;
+    }
+
+    public ShoppingListData setUserfields(List<Userfield> userfields) {
+      this.userfields = userfields;
+      return this;
+    }
   }
 
   public void loadFromDatabase(DataListener onSuccess, Consumer<Throwable> onError) {
@@ -136,6 +147,7 @@ public class ShoppingListRepository {
             appDatabase.missingItemDao().getMissingItems(),
             ShoppingListData::new
         )
+        .zipWith(appDatabase.userfieldDao().getUserfields(), ShoppingListData::setUserfields)
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())
         .doOnSuccess(onSuccess::actionFinished)

@@ -23,9 +23,11 @@ package xyz.zedler.patrick.grocy.adapter;
 import android.annotation.SuppressLint;
 import android.app.Application;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Paint;
+import android.net.Uri;
 import android.text.Html;
 import android.text.Spanned;
 import android.text.SpannedString;
@@ -33,6 +35,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -61,6 +64,8 @@ import xyz.zedler.patrick.grocy.model.QuantityUnitConversionResolved;
 import xyz.zedler.patrick.grocy.model.ShoppingListBottomNotes;
 import xyz.zedler.patrick.grocy.model.ShoppingListItem;
 import xyz.zedler.patrick.grocy.model.Store;
+import xyz.zedler.patrick.grocy.model.StorePrice;
+import xyz.zedler.patrick.grocy.model.Userfield;
 import xyz.zedler.patrick.grocy.util.ArrayUtil;
 import xyz.zedler.patrick.grocy.util.NumUtil;
 import xyz.zedler.patrick.grocy.util.PictureUtil;
@@ -84,6 +89,7 @@ public class ShoppingListItemAdapter extends
   private final List<QuantityUnitConversionResolved> unitConversions;
   private final HashMap<Integer, Double> shoppingListItemAmountsHashMap;
   private final ArrayList<Integer> missingProductIds;
+  private final HashMap<String, Userfield> userfieldHashMap;
   private final ShoppingListItemAdapterListener listener;
   private final GrocyApi grocyApi;
   private final LazyHeaders grocyAuthHeaders;
@@ -117,6 +123,7 @@ public class ShoppingListItemAdapter extends
     this.unitConversions = new ArrayList<>();
     this.shoppingListItemAmountsHashMap = new HashMap<>();
     this.missingProductIds = new ArrayList<>();
+    this.userfieldHashMap = new HashMap<>();
     this.listener = listener;
     this.grocyApi = new GrocyApi((Application) context.getApplicationContext());
     this.grocyAuthHeaders = RequestHeaders.getGlideGrocyAuthHeaders(context);
@@ -269,6 +276,7 @@ public class ShoppingListItemAdapter extends
       double amount = shoppingListItem.getAmountDouble();
       if (NumUtil.isStringDouble(p.getPrice())) priceTotal += NumUtil.toDouble(p.getPrice()) * amount;
     }
+    if (priceTotal == 0) return;  // no last prices known: "0.00" would be misleading
 
     GroupHeader h = new GroupHeader();
     h.setDisplayDivider(true);
@@ -578,6 +586,21 @@ public class ShoppingListItemAdapter extends
         binding.flexboxLayout.addView(chipValue);
       }
     }
+    if (activeFields.contains(ShoppingListViewModel.FIELD_STORE_PRICES) && product != null) {
+      addStorePriceChips(context, binding, product, item.isUndone());
+    }
+    for (String activeField : activeFields) {
+      if (product == null || !activeField.startsWith(Userfield.NAME_PREFIX)) continue;
+      String userfieldName = activeField.substring(Userfield.NAME_PREFIX.length());
+      Userfield userfield = userfieldHashMap.get(userfieldName);
+      if (userfield == null || product.getUserfields() == null) continue;
+      Chip chipFilled = Userfield.fillChipWithUserfield(
+          createChip(context, null),
+          userfield,
+          product.getUserfields().get(userfieldName)
+      );
+      if (chipFilled != null) binding.flexboxLayout.addView(chipFilled);
+    }
 
     binding.flexboxLayout.setVisibility(
         binding.flexboxLayout.getChildCount() > 0 ? View.VISIBLE : View.GONE
@@ -606,6 +629,161 @@ public class ShoppingListItemAdapter extends
         view -> listener.onItemRowClicked(groupedListItem)
     );
 
+  }
+
+  private void addStorePriceChips(
+      Context context,
+      RowShoppingListItemBinding binding,
+      Product product,
+      boolean isUndone
+  ) {
+    List<StorePrice> prices = StorePrice.fromProduct(product, productHashMap.values());
+    if (prices.isEmpty()) return;
+    StorePrice cheapest = StorePrice.getCheapestByUnit(prices);
+    for (StorePrice price : prices) {
+      Product source = price.getSourceProduct() != null ? price.getSourceProduct() : product;
+      String unit = getUnitLabel(context, StorePrice.guessUnit(
+          source, quantityUnitHashMap.get(source.getQuIdStockInt())
+      ));
+      String text;
+      if (price.getEffectiveUnitPrice() != null) {
+        text = context.getString(
+            R.string.property_store_unit_price,
+            price.getStoreName(),
+            NumUtil.trimPrice(price.getEffectiveUnitPrice(), decimalPlacesPriceDisplay),
+            currency,
+            unit
+        );
+      } else {
+        text = context.getString(
+            R.string.property_store_price,
+            price.getStoreName(),
+            NumUtil.trimPrice(price.getEffectivePrice(), decimalPlacesPriceDisplay),
+            currency
+        );
+      }
+      if (price.isOnSale()) {
+        text = context.getString(R.string.property_store_price_sale, text);
+      }
+      Chip chip = createChip(context, text.trim());
+      if (price == cheapest) {
+        chip.setTextColor(ResUtil.getColor(context, R.attr.colorOnCustomGreenContainer));
+        chip.setChipBackgroundColor(ColorStateList.valueOf(
+            ResUtil.getColor(context, R.attr.colorCustomGreenContainer)
+        ));
+      }
+      if (price.isStale()) {
+        chip.setChipIcon(ContextCompat.getDrawable(context, R.drawable.ic_round_schedule));
+        chip.setChipIconTint(ColorStateList.valueOf(chip.getCurrentTextColor()));
+        chip.setChipIconVisible(true);
+      }
+      if (!isUndone) chip.setAlpha(0.61f);
+      String link = price.getLink();
+      if (link != null) {
+        chip.setEnabled(true);
+        chip.setClickable(true);
+        chip.setFocusable(true);
+        chip.setOnClickListener(v -> {
+          try {
+            context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
+          } catch (Exception ignored) {
+          }
+        });
+      }
+      binding.flexboxLayout.addView(chip);
+    }
+  }
+
+  private static String getUnitLabel(Context context, String unit) {
+    if (StorePrice.UNIT_KG.equals(unit)) {
+      return context.getString(R.string.property_store_unit_kg);
+    } else if (StorePrice.UNIT_L.equals(unit)) {
+      return context.getString(R.string.property_store_unit_l);
+    } else if (StorePrice.UNIT_PC.equals(unit)) {
+      return context.getString(R.string.property_store_unit_pc);
+    }
+    return context.getString(R.string.property_store_unit_unknown);
+  }
+
+  /**
+   * Adds a total per shop and for the cheapest mix (each item at the shop that is cheaper by
+   * unit price). An item costs the shop's effective package price × amount in stock units.
+   */
+  static void addStoreTotals(
+      Context context,
+      List<ShoppingListItem> shoppingListItems,
+      ArrayList<GroupedListItem> groupedListItems,
+      HashMap<Integer, Product> productHashMap,
+      int decimalPlacesPriceDisplay,
+      String currency
+  ) {
+    int productItems = 0;
+    int mixCount = 0;
+    double mixTotal = 0;
+    HashMap<String, Double> totals = new HashMap<>();
+    HashMap<String, Integer> counts = new HashMap<>();
+    for (ShoppingListItem item : shoppingListItems) {
+      if (!item.hasProduct()) continue;
+      productItems++;
+      List<StorePrice> prices = StorePrice.fromProduct(
+          productHashMap.get(item.getProductIdInt()), productHashMap.values()
+      );
+      if (prices.isEmpty()) continue;
+      double amount = item.getAmountDouble();
+      for (StorePrice price : prices) {
+        String name = price.getStoreName();
+        Double total = totals.get(name);
+        Integer count = counts.get(name);
+        totals.put(name, (total != null ? total : 0) + price.getEffectivePrice() * amount);
+        counts.put(name, (count != null ? count : 0) + 1);
+      }
+      StorePrice cheapest = StorePrice.getCheapestByUnit(prices);
+      if (cheapest == null) {
+        // Not comparable by unit: use the cheaper package price
+        for (StorePrice price : prices) {
+          if (cheapest == null || price.getEffectivePrice() < cheapest.getEffectivePrice()) {
+            cheapest = price;
+          }
+        }
+      }
+      mixTotal += cheapest.getEffectivePrice() * amount;
+      mixCount++;
+    }
+    if (totals.isEmpty()) return;
+
+    StringBuilder text = new StringBuilder();
+    for (String[] store : StorePrice.STORES) {
+      Double total = totals.get(store[0]);
+      Integer count = counts.get(store[0]);
+      if (total == null || count == null) continue;
+      if (text.length() > 0) text.append("\n");
+      text.append(context.getString(
+          R.string.subtitle_store_total,
+          store[0],
+          NumUtil.trimPrice(total, decimalPlacesPriceDisplay),
+          currency,
+          count,
+          productItems
+      ).trim());
+    }
+    if (totals.size() > 1) {
+      text.append("\n").append(context.getString(
+          R.string.subtitle_store_total_cheapest,
+          NumUtil.trimPrice(mixTotal, decimalPlacesPriceDisplay),
+          currency,
+          mixCount,
+          productItems
+      ).trim());
+    }
+
+    GroupHeader h = new GroupHeader();
+    h.setDisplayDivider(true);
+    groupedListItems.add(h);
+    ShoppingListBottomNotes totalsText = new ShoppingListBottomNotes(
+        new SpannedString(text.toString())
+    );
+    totalsText.setClickable(false);
+    groupedListItems.add(totalsText);
   }
 
   private static Chip createChip(Context ctx, String text) {
@@ -773,6 +951,7 @@ public class ShoppingListItemAdapter extends
       HashMap<Integer, Store> storeHashMap,
       HashMap<Integer, Double> shoppingListItemAmountsHashMap,
       ArrayList<Integer> missingProductIds,
+      HashMap<String, Userfield> userfieldHashMap,
       String shoppingListNotes,
       String groupingMode,
       List<String> activeFields,
@@ -782,6 +961,11 @@ public class ShoppingListItemAdapter extends
         productGroupHashMap, productHashMap, productNamesHashMap, storeHashMap,
         productLastPurchasedHashMap, shoppingListItemAmountsHashMap,
         shoppingListNotes, groupingMode, priceTrackingEnabled, decimalPlacesPriceDisplay, currency);
+    if (activeFields.contains(ShoppingListViewModel.FIELD_STORE_PRICES)
+        && !shoppingListItems.isEmpty()) {
+      addStoreTotals(context, shoppingListItems, newGroupedListItems, productHashMap,
+          decimalPlacesPriceDisplay, currency);
+    }
     ShoppingListItemAdapter.DiffCallback diffCallback = new ShoppingListItemAdapter.DiffCallback(
         this.groupedListItems,
         newGroupedListItems,
@@ -822,6 +1006,8 @@ public class ShoppingListItemAdapter extends
     this.shoppingListItemAmountsHashMap.putAll(shoppingListItemAmountsHashMap);
     this.missingProductIds.clear();
     this.missingProductIds.addAll(missingProductIds);
+    this.userfieldHashMap.clear();
+    if (userfieldHashMap != null) this.userfieldHashMap.putAll(userfieldHashMap);
     this.groupingMode = groupingMode;
     this.activeFields.clear();
     this.activeFields.addAll(activeFields);
@@ -985,6 +1171,11 @@ public class ShoppingListItemAdapter extends
               return false;
             }
           }
+        }
+
+        if (productOld != null && productNew != null
+            && !Objects.equals(productOld.getUserfields(), productNew.getUserfields())) {
+          return false;
         }
 
         if (productOld == null && productNew != null

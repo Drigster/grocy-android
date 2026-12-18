@@ -41,6 +41,7 @@ import xyz.zedler.patrick.grocy.Constants.SETTINGS.STOCK;
 import xyz.zedler.patrick.grocy.Constants.SETTINGS_DEFAULT;
 import xyz.zedler.patrick.grocy.R;
 import xyz.zedler.patrick.grocy.api.GrocyApi;
+import xyz.zedler.patrick.grocy.api.GrocyApi.ENTITY;
 import xyz.zedler.patrick.grocy.helper.DownloadHelper;
 import xyz.zedler.patrick.grocy.model.Event;
 import xyz.zedler.patrick.grocy.model.FilterChipLiveData;
@@ -60,6 +61,7 @@ import xyz.zedler.patrick.grocy.model.ShoppingListItem;
 import xyz.zedler.patrick.grocy.model.ShoppingListItem.ShoppingListItemWithSync;
 import xyz.zedler.patrick.grocy.model.SnackbarMessage;
 import xyz.zedler.patrick.grocy.model.Store;
+import xyz.zedler.patrick.grocy.model.Userfield;
 import xyz.zedler.patrick.grocy.repository.ShoppingListRepository;
 import xyz.zedler.patrick.grocy.util.AmountUtil;
 import xyz.zedler.patrick.grocy.util.ArrayUtil;
@@ -77,6 +79,8 @@ public class ShoppingListViewModel extends BaseViewModel {
   public final static String FIELD_PRICE_LAST_TOTAL = "field_price_last_total";
   public final static String FIELD_NOTES = "field_notes";
   public final static String FIELD_PICTURE = "field_picture";
+  public final static String FIELD_STORE_PRICES = "field_store_prices";
+  public final static String[] DISPLAYED_USERFIELD_ENTITIES = { ENTITY.PRODUCTS };
 
   private final SharedPreferences sharedPrefs;
   private final DownloadHelper dlHelper;
@@ -101,6 +105,7 @@ public class ShoppingListViewModel extends BaseViewModel {
   private HashMap<Integer, String> productNamesHashMap;
   private HashMap<Integer, ProductLastPurchased> productLastPurchasedHashMap;
   private HashMap<Integer, Store> storeHashMap;
+  private HashMap<String, Userfield> userfieldHashMap;
   private ArrayList<Integer> missingProductIds;
 
   private String searchInput;
@@ -144,6 +149,7 @@ public class ShoppingListViewModel extends BaseViewModel {
             ? new Field(FIELD_PRICE_LAST_TOTAL, getString(R.string.property_last_price_total), false) : null,
         featurePriceEnabled
             ? new Field(FIELD_PRICE_LAST_UNIT, getString(R.string.property_last_price_unit), false) : null,
+        new Field(FIELD_STORE_PRICES, getString(R.string.property_store_prices), false),
         new Field(FIELD_NOTES, getString(R.string.property_notes), true),
         new Field(FIELD_PICTURE, getString(R.string.property_picture), false)
     );
@@ -167,6 +173,8 @@ public class ShoppingListViewModel extends BaseViewModel {
       quantityUnitHashMap = ArrayUtil.getQuantityUnitsHashMap(data.getQuantityUnits());
       unitConversions = data.getUnitConversionsResolved();
       storeHashMap = ArrayUtil.getStoresHashMap(data.getStores());
+      filterChipLiveDataFields.setUserfields(data.getUserfields(), DISPLAYED_USERFIELD_ENTITIES);
+      userfieldHashMap = ArrayUtil.getUserfieldHashMap(data.getUserfields());
       missingProductIds = ArrayUtil.getMissingProductsIds(data.getMissingItems());
       productHashMap = ArrayUtil.getProductsHashMap(data.getProducts());
       productNamesHashMap = ArrayUtil.getProductNamesHashMap(data.getProducts());
@@ -301,7 +309,8 @@ public class ShoppingListViewModel extends BaseViewModel {
         ProductLastPurchased.class,
         MissingItem.class,
         QuantityUnit.class,
-        QuantityUnitConversionResolved.class
+        QuantityUnitConversionResolved.class,
+        Userfield.class
     );
   }
 
@@ -662,6 +671,10 @@ public class ShoppingListViewModel extends BaseViewModel {
 
   public HashMap<Integer, ProductGroup> getProductGroupHashMap() {
     return productGroupHashMap;
+  }
+
+  public HashMap<String, Userfield> getUserfieldHashMap() {
+    return userfieldHashMap;
   }
 
   public HashMap<Integer, Store> getStoreHashMap() {

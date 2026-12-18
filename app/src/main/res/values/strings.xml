@@ -965,6 +965,19 @@
   <string name="property_spoil_rate">Spoil rate</string>
   <string name="property_created_timestamp">Creation time</string>
   <string name="property_price_history">Price history</string>
+  <string name="property_store_prices">Store prices</string>
+  <!-- Store price chip on a shopping list item, e.g. "Selver 3.78 €/l" -->
+  <string name="property_store_unit_price">%1$s %2$s %3$s/%4$s</string>
+  <!-- Store price chip when no unit price is known, e.g. "Selver 1.79 €" -->
+  <string name="property_store_price">%1$s %2$s %3$s</string>
+  <string name="property_store_price_sale">%1$s · sale</string>
+  <string name="property_store_unit_kg">kg</string>
+  <string name="property_store_unit_l">l</string>
+  <string name="property_store_unit_pc">pc</string>
+  <string name="property_store_unit_unknown">kg/l</string>
+  <!-- Bottom of shopping list, e.g. "Selver: 42.10 € (18/23 items)" -->
+  <string name="subtitle_store_total">%1$s: %2$s %3$s (%4$d/%5$d items)</string>
+  <string name="subtitle_store_total_cheapest">Cheapest mix: %1$s %2$s (%3$d/%4$d items)</string>
   <string name="property_product_group">Product group</string>
   <string name="property_product_groups">Product groups</string>
   <string name="property_assignment">Assignment</string>

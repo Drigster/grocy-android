@@ -180,6 +180,7 @@ public class ShoppingListFragment extends BaseFragment implements
           viewModel.getStoreHashMap(),
           viewModel.getShoppingListItemAmountsHashMap(),
           viewModel.getMissingProductIds(),
+          viewModel.getUserfieldHashMap(),
           viewModel.getShoppingListNotes(),
           viewModel.getGroupingMode(),
           viewModel.getActiveFields(),
