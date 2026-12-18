@@ -155,23 +155,6 @@
 
               </LinearLayout>
 
-              <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.Grocy.Card.Text"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:visibility="@{formData.displayHelpLive &amp;&amp; !formData.parentProductEnabled ? View.VISIBLE : View.GONE}">
-
-                <TextView
-                  style="@style/Widget.Grocy.TextView.Paragraph"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:textColor="?attr/colorOnSurfaceVariant"
-                  android:text="@string/msg_help_parent_product_deactivated" />
-
-              </com.google.android.material.card.MaterialCardView>
-
               <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -201,7 +184,6 @@
                   style="@style/Widget.Grocy.ImageView.ListItem.Icon"
                   android:src="@drawable/ic_round_account_tree"
                   android:layout_marginBottom="10dp"
-                  android:alpha="@{formData.parentProductEnabled ? 1.0f : 0.38f}"
                   tools:ignore="ContentDescription" />
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -215,8 +197,7 @@
                   app:helperText=" "
                   app:errorIconDrawable="@{null}"
                   app:endIconOnClickListener="@{v -> formData.toggleScannerVisibility()}"
-                  app:errorText="@{formData.parentProductNameErrorLive}"
-                  android:enabled="@{formData.parentProductEnabled}">
+                  app:errorText="@{formData.parentProductNameErrorLive}">
 
                   <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/auto_complete_parent_product"

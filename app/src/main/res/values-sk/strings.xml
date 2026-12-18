@@ -379,7 +379,6 @@
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_hide_on_stock">Stránka s prehľadom zásob vypisuje všetky výrobky, ktoré sú momentálne v zásobe, alebo pod úrovňou minimálneho množstva. Ak na nej nechcete tento výrobok zobrazovať, zapnite túto voľbu. </string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">Tento výrobok nemôže mať nadradený výrobok, pretože už je použitý ako nadradený výrobok pre iný výrobok.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">Ako prvé sa spotrebujú položky zásob nižšie.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->

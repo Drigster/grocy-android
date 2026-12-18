@@ -411,7 +411,6 @@
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_hide_on_stock">L\'aperçu du stock liste tous les produits actuellement en stock ou en-deça de leur stock minimum. Activer cette cette option désactive l\'affichage de ce produit dans tous les cas.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">Impossible, ce produit est déjà assigné comme parent sur un autre produit.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">Les entrées de stock à l\'emplacement ci-dessous seront consommées en premier.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->

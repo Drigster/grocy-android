@@ -358,7 +358,6 @@
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_hide_on_stock">Varude ülevaate lehel on loetletud kõik tooted, mis on hetkel varudes või alla oma miinimumkoguse. Lülitage see sisse, et see toode oleks seal alati peidetud.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">Sellel tootel ei saa olla vanemtoodet, sest seda kasutatakse juba teises tootes vanemtootena.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">Alljärgnevas asukohas olevad varude sisendid tarbitakse esmajärjekorras.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->

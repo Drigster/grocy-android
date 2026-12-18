@@ -37,7 +37,9 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import java.lang.reflect.Type;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -982,6 +984,50 @@ public class Product extends GroupedListItem implements Parcelable {
       }
     }
     return productChildren;
+  }
+
+  /**
+   * Returns all sub products of the given product over all nesting levels
+   * (sub products, their sub products, ...).
+   */
+  public static ArrayList<Product> getProductDescendants(
+      List<Product> allProducts, int parentProductId
+  ) {
+    ArrayList<Product> descendants = new ArrayList<>();
+    HashSet<Integer> visitedIds = new HashSet<>();
+    visitedIds.add(parentProductId);
+    ArrayDeque<Integer> queue = new ArrayDeque<>();
+    queue.add(parentProductId);
+    while (!queue.isEmpty()) {
+      int id = queue.poll();
+      for (Product child : getProductChildren(allProducts, id)) {
+        if (visitedIds.add(child.getId())) { // guards against cyclic references
+          descendants.add(child);
+          queue.add(child.getId());
+        }
+      }
+    }
+    return descendants;
+  }
+
+  /**
+   * Returns the parent products of the given product, starting with its direct parent
+   * up to the top level parent product.
+   */
+  public static ArrayList<Product> getProductAncestors(List<Product> allProducts, Product product) {
+    ArrayList<Product> ancestors = new ArrayList<>();
+    HashSet<Integer> visitedIds = new HashSet<>();
+    visitedIds.add(product.getId());
+    Product current = product;
+    while (NumUtil.isStringInt(current.getParentProductId())) {
+      Product parent = getProductFromId(allProducts, Integer.parseInt(current.getParentProductId()));
+      if (parent == null || !visitedIds.add(parent.getId())) { // guards against cyclic references
+        break;
+      }
+      ancestors.add(parent);
+      current = parent;
+    }
+    return ancestors;
   }
 
   public static ArrayList<Product> getActiveProductsOnly(List<Product> allProducts) {

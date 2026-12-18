@@ -360,7 +360,6 @@
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_hide_on_stock">Op de voorraad overzichtspagina staan alle producten die momenteel op voorraad zijn of onder hun minimum aantal zijn. Schakel dit in om dit product daar altijd te verbergen.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">Dit product kan geen ouderproduct hebben omdat het al als ouderproduct in een ander product wordt gebruikt.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">Voorraad op onderstaande locatie wordt als eerste gebruikt.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->

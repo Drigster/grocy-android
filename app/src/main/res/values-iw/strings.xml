@@ -301,7 +301,6 @@
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_default_stock_label_type">זה סוג תווית רשומת המלאי כברירת מחדל שתמולא מראש בעת רכישה.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">למוצר זה לא יכול להיות מוצר הורה כיוון שהוא כבר משמש כמוצר הורה למוצר אחר.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">רשומות מלאי במיקום שלהלן ייצרכו תחילה.</string>
   <string name="msg_help_due_date_type">בהתאם לסוג תאריך התפוגה הנבחר, תשתנה ההדגשה בעמוד סקירת המלאי. „תאריך תוקף עד” משמעו שיתכן המוצר עדיין בטוח לצריכה לאחר תאריך התפוגה שלו. „תאריך תפוגה” משמעו שהמוצר אינו בטוח לצריכה לאחר שתאריך התפוגה שלו פג.</string>

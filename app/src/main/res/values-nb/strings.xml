@@ -388,7 +388,6 @@
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_hide_on_stock">Beholdningsoversikten viser alle produkter som er tilgjengelige, eller som er under definert minimums mengde. Aktiver dette for å alltid skjule dette produktet.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">Dette produktet kan ikke ha et hovedprodukt fordi det allerede er hovedprodukt for et annet produkt.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">Beholdningsoppføringer på lokasjonen under blir forbrukt først</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->

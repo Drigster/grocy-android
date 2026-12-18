@@ -334,7 +334,6 @@
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_hide_on_stock">A visão geral de stock contêm a lista de todos os produtos em stock ou abaixo da quantidade mín. defenida. Active esta opção para que este produto não seja visivél na visão geral.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">Este produto não pode ter um produto principal porque já se encontra definido como produto principal de outro produto.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">Entradas de stock da localização a baixo indicada serão consumidos em primeiro lugar.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->

@@ -439,7 +439,6 @@ Jeśli chcesz tylko wypróbować tę aplikację, możesz skorzystać z serwera d
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_hide_on_stock">Strona przeglądu stanu zawiera listę wszystkich produktów które znajdują się aktualnie na stanie lub są poniżej zdefiniowanego minimum. Włącz to, aby zawsze ukrywać takie produkty.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">Ten produkt nie może mieć rodzica produktu, ponieważ jest już używany jako rodzic produktu w innym produkcie.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">Wpisy na stanie w poniższej lokalizacji zostaną spożyte jako pierwsze.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->

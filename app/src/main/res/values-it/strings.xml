@@ -408,7 +408,6 @@ Se nel file ripristinato sono presenti dati errati, l\'app potrebbe non funziona
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_hide_on_stock">Il riepilogo della dispensa elenca tutti i prodotti che sono attualmente in dispensa o sotto la quantità minima. Abilita questo per nasconderlo sempre per questo prodotto.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
-  <string name="msg_help_parent_product_deactivated">Questo prodotto non può avere un prodotto padre perché è già stato usato come prodotto padre per un altro prodotto.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->
   <string name="msg_help_consume_location">Gli elementi alla posizione qui sotto verranno consumati per primi.</string>
   <!--The same string is also in the web interface: Product edit form -> tiny help symbols (maybe you can get the translation from there to prevent different translations for the same string) -->

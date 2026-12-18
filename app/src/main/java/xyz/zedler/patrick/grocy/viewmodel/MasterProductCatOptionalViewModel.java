@@ -40,6 +40,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -122,7 +124,7 @@ public class MasterProductCatOptionalViewModel extends BaseViewModel {
       this.products = data.getProducts();
       this.productGroups = data.getProductGroups();
       this.barcodes = data.getBarcodes();
-      formData.getProductsLive().setValue(products);
+      formData.getProductsLive().setValue(getParentProductCandidates());
       formData.getProductGroupsLive().setValue(productGroups);
       if (downloadAfterLoading) {
         downloadData(false);
@@ -157,11 +159,40 @@ public class MasterProductCatOptionalViewModel extends BaseViewModel {
     );
   }
 
+  /**
+   * Products which can be selected as parent product: all active products, except the edited
+   * product itself and its sub products over all nesting levels (that would be a cyclic reference).
+   * The current parent product is always included (even when it's inactive).
+   */
+  private List<Product> getParentProductCandidates() {
+    Product editedProduct = args.getProduct();
+    HashSet<Integer> excludedIds = new HashSet<>();
+    String currentParentId = null;
+    if (editedProduct != null) {
+      excludedIds.add(editedProduct.getId());
+      for (Product descendant : Product.getProductDescendants(products, editedProduct.getId())) {
+        excludedIds.add(descendant.getId());
+      }
+      currentParentId = editedProduct.getParentProductId();
+    }
+    List<Product> candidates = new ArrayList<>();
+    for (Product product : products) {
+      if (excludedIds.contains(product.getId())) continue;
+      if (!product.isActive() && !String.valueOf(product.getId()).equals(currentParentId)) continue;
+      candidates.add(product);
+    }
+    return candidates;
+  }
+
   public void onBarcodeRecognized(String barcode) {
     Product product;
+    List<Product> candidates = formData.getProductsLive().getValue();
+    if (candidates == null) {
+      candidates = new ArrayList<>();
+    }
     Grocycode grocycode = GrocycodeUtil.getGrocycode(barcode);
     if (grocycode != null && grocycode.isProduct()) {
-      product = Product.getProductFromId(products, grocycode.getObjectId());
+      product = Product.getProductFromId(candidates, grocycode.getObjectId());
       if (product == null) {
         showMessage(R.string.msg_not_found);
       } else {
@@ -170,7 +201,7 @@ public class MasterProductCatOptionalViewModel extends BaseViewModel {
     } else if (grocycode != null) {
       showMessage(R.string.error_wrong_grocycode_type);
     } else {
-      product = Product.getProductFromBarcode(products, barcodes, barcode);
+      product = Product.getProductFromBarcode(candidates, barcodes, barcode);
       if (product != null) {
         formData.getParentProductLive().setValue(product);
       } else {
