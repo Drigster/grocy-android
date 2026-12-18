@@ -437,7 +437,8 @@ public class OverviewStartViewModel extends BaseViewModel {
       for (StockItem stockItem : data.getStockItems()) {
         Product product = productHashMap.get(stockItem.getProductId());
         if (product != null && product.getHideOnStockOverviewBoolean()) continue;
-        if (!stockItem.isItemMissing() || stockItem.isItemMissingAndPartlyInStock()) {
+        if ((!stockItem.isItemMissing() || stockItem.isItemMissingAndPartlyInStock())
+            && !stockItem.isOnlyAggregated()) {
           itemsInStockCount++;
           stockValue += stockItem.getValueDouble();
         }

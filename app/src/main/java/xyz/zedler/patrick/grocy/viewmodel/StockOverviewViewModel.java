@@ -260,7 +260,8 @@ public class StockOverviewViewModel extends BaseViewModel {
       int itemsOpenedCount = 0;
       for (StockItem stockItem : stockItems) {
         stockItem.setProduct(productHashMap.get(stockItem.getProductId()));
-        if (!stockItem.isItemMissing() || stockItem.isItemMissingAndPartlyInStock()) {
+        if ((!stockItem.isItemMissing() || stockItem.isItemMissingAndPartlyInStock())
+            && !stockItem.isOnlyAggregated()) {
           itemsInStockCount++;
         }
         if (stockItem.getAmountOpenedDouble() > 0) {

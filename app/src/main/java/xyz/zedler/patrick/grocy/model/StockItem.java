@@ -219,6 +219,14 @@ public class StockItem extends GroupedListItem implements Parcelable {
     return product;
   }
 
+  /**
+   * A parent product with no stock of its own, only of its sub products. Not counted as a
+   * product in stock, since its sub products already are.
+   */
+  public boolean isOnlyAggregated() {
+    return getAmountDouble() == 0 && getAmountAggregatedDouble() > 0;
+  }
+
   public double getAmountDouble() {
     if (amount == null || amount.isEmpty()) {
       return 0;
