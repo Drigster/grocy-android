@@ -146,7 +146,8 @@ public class StorePrice {
 
   /**
    * Like {@link #fromProduct(Product)}, but a product without own shop prices (usually a parent
-   * product) gets, for each shop, its cheapest sub product by unit price.
+   * product) gets, for each shop, its cheapest sub product by unit price (searching its sub
+   * products over all nesting levels).
    */
   @NonNull
   public static List<StorePrice> fromProduct(
@@ -155,14 +156,14 @@ public class StorePrice {
   ) {
     List<StorePrice> prices = fromProduct(product);
     if (!prices.isEmpty() || product == null || allProducts == null) return prices;
+    List<Product> descendants = Product.getProductDescendants(
+        new ArrayList<>(allProducts), product.getId());
     for (String[] store : STORES) {
       StorePrice best = null;
-      for (Product child : allProducts) {
-        if (!NumUtil.isStringInt(child.getParentProductId())
-            || Integer.parseInt(child.getParentProductId()) != product.getId()) continue;
-        StorePrice p = fromUserfields(child.getUserfields(), store[0], store[1]);
+      for (Product descendant : descendants) {
+        StorePrice p = fromUserfields(descendant.getUserfields(), store[0], store[1]);
         if (p == null) continue;
-        p.sourceProduct = child;
+        p.sourceProduct = descendant;
         if (best == null || isCheaper(p, best)) best = p;
       }
       if (best != null) prices.add(best);
