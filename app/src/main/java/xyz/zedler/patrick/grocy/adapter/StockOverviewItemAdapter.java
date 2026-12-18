@@ -36,6 +36,7 @@ import com.bumptech.glide.load.model.LazyHeaders;
 import com.google.android.material.chip.Chip;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import xyz.zedler.patrick.grocy.Constants;
 import xyz.zedler.patrick.grocy.Constants.PREF;
@@ -64,6 +65,7 @@ import xyz.zedler.patrick.grocy.util.PictureUtil;
 import xyz.zedler.patrick.grocy.util.PluralUtil;
 import xyz.zedler.patrick.grocy.util.ResUtil;
 import xyz.zedler.patrick.grocy.util.SortUtil;
+import xyz.zedler.patrick.grocy.util.UiUtil;
 import xyz.zedler.patrick.grocy.viewmodel.StockOverviewViewModel;
 import xyz.zedler.patrick.grocy.web.RequestHeaders;
 
@@ -155,6 +157,10 @@ public class StockOverviewItemAdapter extends
       sortStockItems(stockItems, userfieldHashMap, sortMode, sortAscending);
       return new ArrayList<>(stockItems);
     }
+    if (groupingMode.equals(FilterChipLiveDataGroupingStock.GROUPING_PRODUCT_GROUP_PARENT)) {
+      return getGroupedByProductGroupAndParent(context, stockItems, productGroupHashMap,
+          productHashMap, userfieldHashMap, sortMode, sortAscending, maxDecimalPlacesAmount);
+    }
     HashMap<String, ArrayList<StockItem>> stockItemsGroupedHashMap = new HashMap<>();
     ArrayList<StockItem> ungroupedItems = new ArrayList<>();
     for (StockItem stockItem : stockItems) {
@@ -243,6 +249,126 @@ public class StockOverviewItemAdapter extends
       groupedListItems.addAll(itemsFromGroup);
     }
     return groupedListItems;
+  }
+
+  /**
+   * Groups by product group, then within each product group by parent product: the sub
+   * products of a parent get a subgroup named after it with its total amount in stock, in
+   * place of the parent's own row.
+   * A parent with no sub product in the list keeps its row. Products that are neither come
+   * first in each group.
+   */
+  private static ArrayList<GroupedListItem> getGroupedByProductGroupAndParent(
+      Context context,
+      ArrayList<StockItem> stockItems,
+      HashMap<Integer, ProductGroup> productGroupHashMap,
+      HashMap<Integer, Product> productHashMap,
+      HashMap<String, Userfield> userfieldHashMap,
+      String sortMode,
+      boolean sortAscending,
+      int maxDecimalPlacesAmount
+  ) {
+    HashSet<Integer> parentIds = new HashSet<>();
+    for (Product product : productHashMap.values()) {
+      if (NumUtil.isStringInt(product.getParentProductId())) {
+        parentIds.add(Integer.parseInt(product.getParentProductId()));
+      }
+    }
+    // product group name ("" = ungrouped) -> parent name ("" = no parent) -> items
+    HashMap<String, HashMap<String, ArrayList<StockItem>>> groups = new HashMap<>();
+    HashMap<String, Integer> parentIdByName = new HashMap<>();
+    for (StockItem stockItem : stockItems) {
+      Product product = stockItem.getProduct();
+      String groupName = null;
+      if (NumUtil.isStringInt(product.getProductGroupId())) {
+        ProductGroup productGroup = productGroupHashMap.get(
+            Integer.parseInt(product.getProductGroupId()));
+        groupName = productGroup != null ? productGroup.getName() : null;
+      }
+      Product parent = null;
+      if (NumUtil.isStringInt(product.getParentProductId())) {
+        parent = productHashMap.get(Integer.parseInt(product.getParentProductId()));
+      } else if (parentIds.contains(product.getId())) {
+        parent = product;
+      }
+      String parentName = parent != null && parent.getName() != null ? parent.getName() : "";
+      if (parent != null) {
+        parentIdByName.put(parentName, parent.getId());
+      }
+      HashMap<String, ArrayList<StockItem>> subgroups = groups.get(
+          groupName != null ? groupName : "");
+      if (subgroups == null) {
+        subgroups = new HashMap<>();
+        groups.put(groupName != null ? groupName : "", subgroups);
+      }
+      ArrayList<StockItem> items = subgroups.get(parentName);
+      if (items == null) {
+        items = new ArrayList<>();
+        subgroups.put(parentName, items);
+      }
+      items.add(stockItem);
+    }
+
+    ArrayList<String> groupNames = new ArrayList<>(groups.keySet());
+    groupNames.remove("");
+    SortUtil.sortStringsByName(groupNames, true);
+    if (groups.containsKey("")) {
+      groupNames.add(0, "");
+    }
+    ArrayList<GroupedListItem> groupedListItems = new ArrayList<>();
+    for (String groupName : groupNames) {
+      HashMap<String, ArrayList<StockItem>> subgroups = groups.get(groupName);
+      if (subgroups == null) continue;
+      GroupHeader groupHeader = new GroupHeader(groupName.isEmpty()
+          ? context.getString(R.string.property_ungrouped) : groupName);
+      groupHeader.setDisplayDivider(!groupedListItems.isEmpty());
+      groupedListItems.add(groupHeader);
+
+      ArrayList<String> parentNames = new ArrayList<>(subgroups.keySet());
+      parentNames.remove("");
+      SortUtil.sortStringsByName(parentNames, true);
+      ArrayList<StockItem> withoutParent = subgroups.get("");
+      if (withoutParent != null) {
+        sortStockItems(withoutParent, userfieldHashMap, sortMode, sortAscending);
+        groupedListItems.addAll(withoutParent);
+      }
+      for (String parentName : parentNames) {
+        ArrayList<StockItem> items = subgroups.get(parentName);
+        if (items == null) continue;
+        Integer parentId = parentIdByName.get(parentName);
+        StockItem parentItem = null;
+        for (StockItem item : items) {
+          if (parentId != null && item.getProductId() == parentId) {
+            parentItem = item;
+          }
+        }
+        if (parentItem != null && items.size() == 1) {
+          // nothing of it in stock (e.g. only missing): show the parent's row, no subgroup
+          groupedListItems.add(parentItem);
+          continue;
+        }
+        // the subgroup header names the parent, so its own row would only repeat it
+        items.remove(parentItem);
+        // with the parent's total in stock, e.g. "Egg (6)"
+        GroupHeader subgroupHeader = new GroupHeader(parentItem == null ? parentName
+            : parentName + " (" + NumUtil.trimAmount(
+                parentItem.getAmountAggregatedDouble(), maxDecimalPlacesAmount) + ")");
+        subgroupHeader.setSubgroup(true);
+        groupedListItems.add(subgroupHeader);
+        sortStockItems(items, userfieldHashMap, sortMode, sortAscending);
+        groupedListItems.addAll(items);
+      }
+    }
+    return groupedListItems;
+  }
+
+  static boolean isInSubgroup(List<GroupedListItem> items, int position) {
+    for (int i = position - 1; i >= 0; i--) {
+      if (items.get(i) instanceof GroupHeader) {
+        return ((GroupHeader) items.get(i)).isSubgroup();
+      }
+    }
+    return false;
   }
 
   static void sortStockItems(
@@ -340,7 +466,18 @@ public class StockOverviewItemAdapter extends
       } else {
         holder.binding.divider.setVisibility(View.GONE);
       }
-      holder.binding.name.setText(((GroupHeader) groupedListItem).getGroupName());
+      GroupHeader header = (GroupHeader) groupedListItem;
+      holder.binding.name.setText(header.getGroupName());
+      Context context = holder.binding.name.getContext();
+      holder.binding.name.setPaddingRelative(
+          header.isSubgroup() ? UiUtil.dpToPx(context, 16) : 0,
+          holder.binding.name.getPaddingTop(),
+          holder.binding.name.getPaddingEnd(),
+          holder.binding.name.getPaddingBottom()
+      );
+      holder.binding.name.setTextColor(ResUtil.getColor(
+          context, header.isSubgroup() ? R.attr.colorOnSurfaceVariant : R.attr.colorSecondary
+      ));
       return;
     }
 
@@ -348,6 +485,15 @@ public class StockOverviewItemAdapter extends
     StockItemViewHolder holder = (StockItemViewHolder) viewHolder;
 
     Context context = holder.binding.getRoot().getContext();
+
+    // rows in a parent product's subgroup are indented like its header
+    boolean inSubgroup = isInSubgroup(groupedListItems, viewHolder.getAdapterPosition());
+    holder.binding.linearContainer.setPaddingRelative(
+        UiUtil.dpToPx(context, inSubgroup ? 32 : 16),
+        holder.binding.linearContainer.getPaddingTop(),
+        holder.binding.linearContainer.getPaddingEnd(),
+        holder.binding.linearContainer.getPaddingBottom()
+    );
 
     holder.binding.flexboxLayout.removeAllViews();
 
@@ -786,6 +932,9 @@ public class StockOverviewItemAdapter extends
         StockItem oldItem = (StockItem) oldItems.get(oldItemPos);
         if (!compareContent) {
           return newItem.getProductId() == oldItem.getProductId();
+        }
+        if (isInSubgroup(oldItems, oldItemPos) != isInSubgroup(newItems, newItemPos)) {
+          return false;  // indented differently
         }
         if (!newItem.getProduct().equals(oldItem.getProduct())) {
           return false;

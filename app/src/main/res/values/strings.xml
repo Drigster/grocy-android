@@ -979,6 +979,7 @@
   <string name="subtitle_store_total">%1$s: %2$s %3$s (%4$d/%5$d items)</string>
   <string name="subtitle_store_total_cheapest">Cheapest mix: %1$s %2$s (%3$d/%4$d items)</string>
   <string name="property_product_group">Product group</string>
+  <string name="property_product_group_parent">Product group and parent</string>
   <string name="property_product_groups">Product groups</string>
   <string name="property_assignment">Assignment</string>
   <string name="property_value">Value</string>

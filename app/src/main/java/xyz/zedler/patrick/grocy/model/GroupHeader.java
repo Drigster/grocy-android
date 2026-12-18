@@ -26,6 +26,7 @@ public class GroupHeader extends GroupedListItem {
 
   private final String groupName;
   private int displayDivider = 0;
+  private boolean subgroup = false;
 
   public GroupHeader() {
     this.groupName = null;
@@ -51,6 +52,14 @@ public class GroupHeader extends GroupedListItem {
     displayDivider = display ? 1 : 0;
   }
 
+  public boolean isSubgroup() {
+    return subgroup;
+  }
+
+  public void setSubgroup(boolean subgroup) {
+    this.subgroup = subgroup;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -60,12 +69,12 @@ public class GroupHeader extends GroupedListItem {
       return false;
     }
     GroupHeader that = (GroupHeader) o;
-    return displayDivider == that.displayDivider && Objects
+    return displayDivider == that.displayDivider && subgroup == that.subgroup && Objects
         .equals(groupName, that.groupName);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(groupName, displayDivider);
+    return Objects.hash(groupName, displayDivider, subgroup);
   }
 }

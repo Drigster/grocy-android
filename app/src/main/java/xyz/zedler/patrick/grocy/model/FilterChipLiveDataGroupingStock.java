@@ -39,7 +39,8 @@ public class FilterChipLiveDataGroupingStock extends FilterChipLiveData {
   public final static int ID_GROUPING_MIN_STOCK_AMOUNT = 6;
   public final static int ID_GROUPING_PARENT_PRODUCT = 7;
   public final static int ID_GROUPING_DEFAULT_LOCATION = 8;
-  public final static int ID_START_USERFIELDS = 9; // after the other IDs
+  public final static int ID_GROUPING_PRODUCT_GROUP_PARENT = 9;
+  public final static int ID_START_USERFIELDS = 10; // after the other IDs
 
   public final static String GROUPING_NONE = "grouping_none";
   public final static String GROUPING_PRODUCT_GROUP = "grouping_product_group";
@@ -50,6 +51,7 @@ public class FilterChipLiveDataGroupingStock extends FilterChipLiveData {
   public final static String GROUPING_MIN_STOCK_AMOUNT = "grouping_min_stock_amount";
   public final static String GROUPING_PARENT_PRODUCT = "grouping_parent_product";
   public final static String GROUPING_DEFAULT_LOCATION = "grouping_default_location";
+  public final static String GROUPING_PRODUCT_GROUP_PARENT = "grouping_product_group_parent";
 
   private final Application application;
   private final SharedPreferences sharedPrefs;
@@ -84,6 +86,9 @@ public class FilterChipLiveDataGroupingStock extends FilterChipLiveData {
     switch (groupingMode) {
       case GROUPING_PRODUCT_GROUP:
         groupBy = application.getString(R.string.property_product_group);
+        break;
+      case GROUPING_PRODUCT_GROUP_PARENT:
+        groupBy = application.getString(R.string.property_product_group_parent);
         break;
       case GROUPING_VALUE:
         groupBy = application.getString(R.string.property_value);
@@ -149,6 +154,8 @@ public class FilterChipLiveDataGroupingStock extends FilterChipLiveData {
   public void setValues(int id) {
     if (id == ID_GROUPING_PRODUCT_GROUP) {
       groupingMode = GROUPING_PRODUCT_GROUP;
+    } else if (id == ID_GROUPING_PRODUCT_GROUP_PARENT) {
+      groupingMode = GROUPING_PRODUCT_GROUP_PARENT;
     } else if (id == ID_GROUPING_VALUE) {
       groupingMode = GROUPING_VALUE;
     } else if (id == ID_GROUPING_DUE_DATE) {
@@ -185,6 +192,12 @@ public class FilterChipLiveDataGroupingStock extends FilterChipLiveData {
         0,
         application.getString(R.string.property_product_group),
         groupingMode.equals(GROUPING_PRODUCT_GROUP)
+    ));
+    menuItemDataList.add(new MenuItemData(
+        ID_GROUPING_PRODUCT_GROUP_PARENT,
+        0,
+        application.getString(R.string.property_product_group_parent),
+        groupingMode.equals(GROUPING_PRODUCT_GROUP_PARENT)
     ));
     menuItemDataList.add(new MenuItemData(
         ID_GROUPING_VALUE,
